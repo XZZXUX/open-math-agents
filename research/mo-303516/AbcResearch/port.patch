@@ -1,0 +1,774 @@
+--- a/AbcResearch/Baker/LinearPadicBaker.lean
++++ b/AbcResearch/Baker/LinearPadicBaker.lean
+@@ -1,3 +1,3 @@
+-import Mathlib
++/- Adapted from Miyamoto-Renya/ABC-RESEARCH for Lean 4.33.1. Apache-2.0. -/
+ import AbcResearch.Core.SignedPadicPhases
+ 
+@@ -163,5 +163,5 @@
+     calc Real.exp ((d : ℝ) + 1)
+         ≤ Real.exp ((d : ℕ) * (2 : ℝ)) := Real.exp_le_exp.mpr (by linarith only [h2d])
+-      _ = (Real.exp 2) ^ d := Real.exp_natCast_mul d (2 : ℝ)
++      _ = (Real.exp 2) ^ d := Real.exp_nat_mul (2 : ℝ) d
+       _ ≤ (8 : ℝ) ^ d := pow_le_pow_left₀ (Real.exp_pos 2).le he2 d
+   have hfac_bound : ((d : ℝ) + 1) ^ d / (d.factorial : ℝ) ≤ (8 : ℝ) ^ d :=
+@@ -235,5 +235,5 @@
+   have hdvd : p ^ padicValInt p b ∣ b.natAbs := by
+     rw [padicValInt]
+-    exact pow_multiplicity_dvd p b.natAbs
++    exact sun_pow_padicValNat_dvd p b.natAbs
+   have hpow_le : p ^ padicValInt p b ≤ b.natAbs := Nat.le_of_dvd hnat_pos hdvd
+   have h2pow : 2 ^ padicValInt p b ≤ b.natAbs :=
+@@ -740,5 +740,5 @@
+       calc ∏ i : Fin (d + 1), ((L i + 1 : ℕ) : ℝ)
+           ≤ ∏ _i : Fin (d + 1), (4 * U) :=
+-            Finset.prod_le_prod₀ (fun _ _ => Nat.cast_nonneg _) fun i _ => by
++            Finset.prod_le_prod (fun _ _ => Nat.cast_nonneg _) fun i _ => by
+               have h1 : (L i : ℝ) ≤ (L_cap : ℝ) := by exact_mod_cast hL_le_cap i
+               push_cast; linarith only [h1, hL_cap_le, hU_ge10]
+@@ -756,5 +756,5 @@
+         rw [← h8]; exact mul_le_mul h2n_ge2 hsq (by positivity) (by positivity)
+       have hexp : (8 * U) ^ (2 * n) = Real.exp (2 * (n : ℝ) * Real.log (8 * U)) := by
+-        conv_lhs => rw [← Real.exp_log (mul_pos (by norm_num : (0 : ℝ) < 8) hU_pos), ← Real.exp_natCast_mul]
++        conv_lhs => rw [← Real.exp_log (mul_pos (by norm_num : (0 : ℝ) < 8) hU_pos), ← Real.exp_nat_mul]
+         exact congrArg Real.exp (by rw [Nat.cast_mul, Nat.cast_ofNat])
+       linarith only [hmul, hexp]
+@@ -765,5 +765,5 @@
+       have h1 := pow_le_pow_left₀ (Nat.cast_nonneg _) h2BL (2 * T0)
+       have h2 : (6 * (B : ℝ) * U) ^ (2 * T0) = Real.exp (2 * (T0 : ℝ) * Real.log (6 * (B : ℝ) * U)) := by
+-        conv_lhs => rw [← Real.exp_log (mul_pos (mul_pos (by norm_num : (0 : ℝ) < 6) (by linarith only [hB_ge2])) hU_pos), ← Real.exp_natCast_mul]
++        conv_lhs => rw [← Real.exp_log (mul_pos (mul_pos (by norm_num : (0 : ℝ) < 6) (by linarith only [hB_ge2])) hU_pos), ← Real.exp_nat_mul]
+         exact congrArg Real.exp (by rw [Nat.cast_mul, Nat.cast_ofNat])
+       linarith only [h1, h2]
+@@ -774,5 +774,5 @@
+             = ∏ i : Fin (d + 1), Real.exp ((L i : ℝ) * Real.log (q i : ℝ)) := by
+               refine Finset.prod_congr rfl fun i _ => ?_
+-              conv_lhs => rw [Nat.cast_pow, ← Real.exp_log (Nat.cast_pos.mpr (hprime i).pos), ← Real.exp_natCast_mul]
++              conv_lhs => rw [Nat.cast_pow, ← Real.exp_log (Nat.cast_pos.mpr (hprime i).pos), ← Real.exp_nat_mul]
+           _ = Real.exp (∑ i : Fin (d + 1), (L i : ℝ) * Real.log (q i : ℝ)) := (Real.exp_sum _ _).symm
+           _ ≤ Real.exp ((n : ℝ) * U) := by
+@@ -784,5 +784,5 @@
+                 _ = (n : ℝ) * U := by simp [n]
+       have hpow := pow_le_pow_left₀ (Nat.cast_nonneg _) hprod_le h0
+-      rwa [← Real.exp_natCast_mul, ← mul_assoc] at hpow
++      rwa [← Real.exp_nat_mul, ← mul_assoc] at hpow
+     have hrew : ((∏ i : Fin (d + 1), (L i + 1) : ℕ) : ℝ) *
+         (2 * ((∏ i : Fin (d + 1), (L i + 1) : ℕ) : ℝ) * (M_sieg : ℝ)) *
+@@ -812,5 +812,5 @@
+     have hp_exp : (p : ℝ) ^ ((2 ^ k * h0) * δ_step j k / 4) =
+         Real.exp ((((2 ^ k * h0) * δ_step j k / 4 : ℕ) : ℝ) * Real.log (p : ℝ)) := by
+-      conv_lhs => rw [← Real.exp_log (by linarith only [hp_ge2] : (0 : ℝ) < (p : ℝ)), ← Real.exp_natCast_mul]
++      conv_lhs => rw [← Real.exp_log (by linarith only [hp_ge2] : (0 : ℝ) < (p : ℝ)), ← Real.exp_nat_mul]
+     rw [hp_exp, Real.exp_lt_exp, hdiv_eq]
+     have hhk_pos : (0 : ℝ) < ((2 ^ k * h0 : ℕ) : ℝ) := by positivity
+@@ -837,5 +837,5 @@
+         (p : ℝ) ^ ((2 ^ R * h0) * Δ2_step j / 4) := by
+     intro j _
+-    rw [← Real.exp_natCast_mul]
++    rw [← Real.exp_nat_mul]
+     have h4dvd : 4 ∣ (2 ^ R * h0) * Δ2_step j :=
+       dvd_mul_of_dvd_left (dvd_mul_of_dvd_right hh0_dvd4 _) _
+@@ -845,5 +845,5 @@
+     have hp_exp : (p : ℝ) ^ ((2 ^ R * h0) * Δ2_step j / 4) =
+         Real.exp ((((2 ^ R * h0) * Δ2_step j / 4 : ℕ) : ℝ) * Real.log (p : ℝ)) := by
+-      conv_lhs => rw [← Real.exp_log (by linarith only [hp_ge2] : (0 : ℝ) < (p : ℝ)), ← Real.exp_natCast_mul]
++      conv_lhs => rw [← Real.exp_log (by linarith only [hp_ge2] : (0 : ℝ) < (p : ℝ)), ← Real.exp_nat_mul]
+     rw [hp_exp, Real.exp_lt_exp, hdiv_eq]
+     have h16D_r : 16 * (D_rad : ℝ) ≤ (2 : ℝ) ^ R := by exact_mod_cast h16D_le
+@@ -886,5 +886,5 @@
+     have hp_exp : (p : ℝ) ^ (h0 * Δ3_step j / 4) =
+         Real.exp (((h0 * Δ3_step j / 4 : ℕ) : ℝ) * Real.log (p : ℝ)) := by
+-      conv_lhs => rw [← Real.exp_log (by linarith only [hp_ge2] : (0 : ℝ) < (p : ℝ)), ← Real.exp_natCast_mul]
++      conv_lhs => rw [← Real.exp_log (by linarith only [hp_ge2] : (0 : ℝ) < (p : ℝ)), ← Real.exp_nat_mul]
+     rw [hp_exp, Real.exp_lt_exp, hdiv_eq]
+     have hh0_pos : (0 : ℝ) < (h0 : ℝ) := by positivity
+@@ -1150,5 +1150,5 @@
+       = ∏ i : Fin (d + 1), Real.exp ((μ i : ℝ) * Real.log (q i : ℝ)) := by
+         refine Finset.prod_congr rfl fun i _ => ?_
+-        conv_lhs => rw [Nat.cast_pow, ← Real.exp_log (Nat.cast_pos.mpr (hprime i).pos), ← Real.exp_natCast_mul]
++        conv_lhs => rw [Nat.cast_pow, ← Real.exp_log (Nat.cast_pos.mpr (hprime i).pos), ← Real.exp_nat_mul]
+     _ = Real.exp (∑ i : Fin (d + 1), (μ i : ℝ) * Real.log (q i : ℝ)) := (Real.exp_sum _ _).symm
+     _ ≤ Real.exp (((d + 1 : ℕ) : ℝ) * U / (2 : ℝ) ^ j) := by
+@@ -1235,5 +1235,5 @@
+       calc ∏ r : Fin d, (|etaCoord (fun i => (u i : ℤ) - (v i : ℤ)) μ r| : ℝ) ^ (τ r)
+           ≤ ∏ r : Fin d, ((2 * B * L_cap : ℕ) : ℝ) ^ (τ r) :=
+-            Finset.prod_le_prod₀ (fun r _ => pow_nonneg (by exact_mod_cast abs_nonneg _) _)
++            Finset.prod_le_prod (fun r _ => pow_nonneg (by exact_mod_cast abs_nonneg _) _)
+               fun r _ => pow_le_pow_left₀ (by exact_mod_cast abs_nonneg _)
+                 (by exact_mod_cast abs_etaCoord_le hu hv hμ_cap r) _
+@@ -1451,5 +1451,5 @@
+           = ∏ r : Fin d, |etaCoord b lam r| ^ τ r := Finset.prod_congr rfl fun r _ => abs_pow _ _
+         _ ≤ ∏ r : Fin d, (2 * B * P.L_cap : ℤ) ^ τ r :=
+-            Finset.prod_le_prod₀ (fun r _ => pow_nonneg (abs_nonneg _) _) fun r _ =>
++            Finset.prod_le_prod (fun r _ => pow_nonneg (abs_nonneg _) _) fun r _ =>
+               pow_le_pow_left₀ (abs_nonneg _) (abs_etaCoord_le hu hv hlam_cap r) _
+         _ = (2 * B * P.L_cap : ℤ) ^ (∑ r : Fin d, τ r) := Finset.prod_pow_eq_pow_sum _ _ _
+@@ -1846,5 +1846,5 @@
+           = ∏ r : Fin d, |etaCoord b lam r| ^ τ r := Finset.prod_congr rfl fun r _ => abs_pow _ _
+         _ ≤ ∏ r : Fin d, (2 * B * P.L_cap : ℤ) ^ τ r :=
+-            Finset.prod_le_prod₀ (fun r _ => pow_nonneg (abs_nonneg _) _) fun r _ =>
++            Finset.prod_le_prod (fun r _ => pow_nonneg (abs_nonneg _) _) fun r _ =>
+               pow_le_pow_left₀ (abs_nonneg _) (abs_etaCoord_le hu hv hlam_cap r) _
+         _ = (2 * B * P.L_cap : ℤ) ^ (∑ r : Fin d, τ r) := Finset.prod_pow_eq_pow_sum _ _ _
+@@ -2171,5 +2171,5 @@
+ /-- **정리 32B2.6 (`linear_padic_n_log_baker_sum`, 합 형태 선형-지수 $p$-진 $n$-로그 Baker 정리)**:
+ `u = v` 여부와 무관하게 모든 $u_i, v_i \le B$ ($B \ge 2$)에 대해:
+-$$\operatorname{multiplicity}\ p\!\left(\prod_{i=0}^{n-1} q_i^{u_i} + \prod_{i=0}^{n-1} q_i^{v_i}\right)
++$$\operatorname{padicValNat}\ p\!\left(\prod_{i=0}^{n-1} q_i^{u_i} + \prod_{i=0}^{n-1} q_i^{v_i}\right)
+   \le \mathrm{linearPadicBakerExpr}\ p\ q\ (2 B)!$$ -/
+ theorem linear_padic_n_log_baker_sum {n : ℕ} (hn : 2 ≤ n) {p : ℕ} (hp : p.Prime)
+@@ -2178,5 +2178,5 @@
+     {u v : Fin n → ℕ} {B : ℕ} (hB : 2 ≤ B)
+     (hu : ∀ i, u i ≤ B) (hv : ∀ i, v i ≤ B) :
+-    (multiplicity p ((∏ i : Fin n, q i ^ (u i)) + ∏ i : Fin n, q i ^ (v i)) : ℝ) ≤
++    (padicValNat p ((∏ i : Fin n, q i ^ (u i)) + ∏ i : Fin n, q i ^ (v i)) : ℝ) ≤
+       linearPadicBakerExpr p q (2 * B) := by
+   haveI : Fact p.Prime := ⟨hp⟩
+@@ -2189,5 +2189,5 @@
+       hp.coprime_iff_not_dvd.mp (Nat.Coprime.prod_right fun i _ =>
+         (hp.coprime_iff_not_dvd.mpr (hndvd i)).pow_right _)
+-    have hmult_le1 : multiplicity p (A_n + B_n) ≤ 1 := by
++    have hmult_le1 : padicValNat p (A_n + B_n) ≤ 1 := by
+       rw [← heq, show A_n + A_n = 2 * A_n by ring, ← Nat.factorization_def _ hp,
+           Nat.factorization_mul (by norm_num) hA_pos.ne', Finsupp.add_apply,
+@@ -2260,8 +2260,8 @@
+       rw [hAu, hBv]
+       exact ⟨(A_n : ℤ) - (B_n : ℤ), by push_cast; ring⟩
+-    have hmult_le : multiplicity p (A_n + B_n) ≤
++    have hmult_le : padicValNat p (A_n + B_n) ≤
+         padicValInt p ((∏ i : Fin n, (q i : ℤ) ^ (2 * u i)) - ∏ i : Fin n, (q i : ℤ) ^ (2 * v i)) := by
+-      have hp_dvd_sum : (p : ℤ) ^ multiplicity p (A_n + B_n) ∣ ((A_n + B_n : ℕ) : ℤ) := by
+-        have h1 : p ^ multiplicity p (A_n + B_n) ∣ (A_n + B_n) := by
++      have hp_dvd_sum : (p : ℤ) ^ padicValNat p (A_n + B_n) ∣ ((A_n + B_n : ℕ) : ℤ) := by
++        have h1 : p ^ padicValNat p (A_n + B_n) ∣ (A_n + B_n) := by
+           rw [← Nat.factorization_def _ hp]; exact Nat.ordProj_dvd _ _
+         exact_mod_cast h1
+--- a/AbcResearch/Baker/PadicNLogBaker.lean
++++ b/AbcResearch/Baker/PadicNLogBaker.lean
+@@ -1,3 +1,3 @@
+-import Mathlib
++/- Adapted from Miyamoto-Renya/ABC-RESEARCH for Lean 4.33.1. Apache-2.0. -/
+ import AbcResearch.Core.BesicovitchAndHermite
+ 
+@@ -47,12 +47,19 @@
+   map_prod (Polynomial.evalRingHom x) f s
+ 
++lemma sun_pow_padicValNat_dvd (p a : ℕ) [Fact p.Prime] :
++    p ^ padicValNat p a ∣ a := (padicValNat_dvd_iff _ _).mpr (.inr le_rfl)
++
++lemma sun_natAbs_prod {ι : Type*} (s : Finset ι) (f : ι → ℤ) :
++    (∏ i ∈ s, f i).natAbs = ∏ i ∈ s, (f i).natAbs :=
++  map_prod (show ℤ →* ℕ from ⟨⟨Int.natAbs,rfl⟩,Int.natAbs_mul⟩) f s
++
+ private lemma mult_le_of_dvd {p a b : ℕ} [Fact p.Prime] (hb : b ≠ 0) (hab : a ∣ b) :
+-    multiplicity p a ≤ multiplicity p b :=
+-  (multiplicity_dvd_iff_le hb).mp (dvd_trans (pow_multiplicity_dvd p a) hab)
++    padicValNat p a ≤ padicValNat p b :=
++  (padicValNat_dvd_iff_le hb).mp (dvd_trans (sun_pow_padicValNat_dvd p a) hab)
+ 
+ private lemma mult_eq_zero_of_not_dvd {p a : ℕ} [Fact p.Prime] (h : ¬ p ∣ a) :
+-    multiplicity p a = 0 := by
++    padicValNat p a = 0 := by
+   by_contra hne
+-  exact h (dvd_of_one_le_multiplicity (Nat.pos_of_ne_zero hne))
++  exact h (dvd_of_one_le_padicValNat (Nat.pos_of_ne_zero hne))
+ 
+ private lemma prime_dvd_finset_prod_iff {ι : Type*} {p : ℕ} (hp : p.Prime)
+@@ -183,5 +190,5 @@
+ lemma valGe_div_nat {p : ℕ} [Fact p.Prime] {x : ℚ} {k : ℤ} {m : ℕ}
+     (hm : m ≠ 0) (hx : ValGe p k x) :
+-    ValGe p (k - (multiplicity p m : ℤ)) (x / (m : ℚ)) := by
++    ValGe p (k - (padicValNat p m : ℤ)) (x / (m : ℚ)) := by
+   by_cases h0 : x = 0
+   · subst h0; simp [valGe_zero]
+@@ -217,20 +224,20 @@
+   exact h1
+ 
+-/-- 모든 소수 $p \ge 2$와 모든 $k \ge 1$에 대해 `multiplicity p k ≤ k - 1`. -/
++/-- 모든 소수 $p \ge 2$와 모든 $k \ge 1$에 대해 `padicValNat p k ≤ k - 1`. -/
+ lemma multiplicity_le_pred {p : ℕ} [Fact p.Prime] {k : ℕ} (hk : 1 ≤ k) :
+-    multiplicity p k ≤ k - 1 := by
++    padicValNat p k ≤ k - 1 := by
+   have hp2 : 2 ≤ p := (Fact.out : p.Prime).two_le
+-  have hpow_le : p ^ multiplicity p k ≤ k :=
+-    Nat.le_of_dvd hk (pow_multiplicity_dvd p k)
+-  have h2pow : 2 ^ multiplicity p k ≤ p ^ multiplicity p k :=
++  have hpow_le : p ^ padicValNat p k ≤ k :=
++    Nat.le_of_dvd hk (sun_pow_padicValNat_dvd p k)
++  have h2pow : 2 ^ padicValNat p k ≤ p ^ padicValNat p k :=
+     Nat.pow_le_pow_left hp2 _
+-  have hlt : multiplicity p k < 2 ^ multiplicity p k := Nat.lt_two_pow_self
++  have hlt : padicValNat p k < 2 ^ padicValNat p k := Nat.lt_two_pow_self
+   omega
+ 
+-/-- 모든 소수 $p \ge 2$와 모든 $n \in \mathbb{N}$에 대해 `multiplicity p n! ≤ n`
+-(귀납법: `multiplicity p n! = ∑_{i=1}^{b-1} n / p^i` 보다 훨씬 간단한 5줄 귀납 증명!). -/
++/-- 모든 소수 $p \ge 2$와 모든 $n \in \mathbb{N}$에 대해 `padicValNat p n! ≤ n`
++(귀납법: `padicValNat p n! = ∑_{i=1}^{b-1} n / p^i` 보다 훨씬 간단한 5줄 귀납 증명!). -/
+ lemma padicVal_factorial_le {p : ℕ} [Fact p.Prime] (n : ℕ) :
+-    multiplicity p n.factorial ≤ n :=
+-  _root_.multiplicity_factorial_le p n
++    padicValNat p n.factorial ≤ n :=
++  _root_.padicValNat_factorial_le p n
+ 
+ /-- `h ≥ 16`과 모든 소수 `p ≥ 2`에 대해 `4 * Nat.log p h ≤ h`. -/
+@@ -1010,5 +1017,5 @@
+       have h1 : (denomInt i).natAbs = i.val.factorial * (h - 1 - i.val).factorial := by
+         dsimp only [denomInt]
+-        rw [Int.natAbs_prod]
++        rw [sun_natAbs_prod]
+         -- Finset.univ.erase i 를 j < i 와 i < j 로 분할!
+         let lo : Finset (Fin h) := (Finset.univ.erase i).filter (fun j => j.val < i.val)
+@@ -1123,6 +1130,6 @@
+       rw [padicValInt]
+       have hpos : 0 < ((i.val : ℤ) - (j.val : ℤ)).natAbs := Int.natAbs_pos.mpr hd_ne
+-      have hpow_le : p ^ multiplicity p ((i.val : ℤ) - (j.val : ℤ)).natAbs ≤ h :=
+-        le_trans (Nat.le_of_dvd hpos (pow_multiplicity_dvd _ _)) hd_lt.le
++      have hpow_le : p ^ padicValNat p ((i.val : ℤ) - (j.val : ℤ)).natAbs ≤ h :=
++        le_trans (Nat.le_of_dvd hpos (sun_pow_padicValNat_dvd _ _)) hd_lt.le
+       exact Nat.le_log_of_pow_le (Fact.out : p.Prime).one_lt hpow_le
+     have hcoeff0 : ValGe p 0 (((p : ℚ) ^ e_h) / (((i.val : ℤ) - (j.val : ℤ) : ℤ) : ℚ)) := by
+@@ -1437,6 +1444,6 @@
+         have hdiv := valGe_div_nat (p := p) (m := p ^ (e_h * tu.2))
+           (pow_ne_zero (e_h * tu.2) (Fact.out : p.Prime).ne_zero) hBs0
+-        have hvp_pow : multiplicity p (p ^ (e_h * tu.2)) = e_h * tu.2 :=
+-          multiplicity_pow_self (Fact.out : p.Prime).ne_zero (Fact.out : p.Prime).not_isUnit _
++        have hvp_pow : padicValNat p (p ^ (e_h * tu.2)) = e_h * tu.2 :=
++          by rw [padicValNat.prime_pow]
+         rw [hvp_pow] at hdiv
+         push_cast at hdiv
+@@ -1703,5 +1710,5 @@
+         calc ∏ j : Fin d, _
+             ≤ ∏ j : Fin d, (4 * (B : ℝ) * P.L₀ + 2) ^ (row.2.val j).val := by
+-              refine Finset.prod_le_prod₀ (fun _ _ => abs_nonneg _) fun j _ => ?_
++              refine Finset.prod_le_prod (fun _ _ => abs_nonneg _) fun j _ => ?_
+               rw [abs_pow]
+               exact pow_le_pow_left₀ (abs_nonneg _) (hlin_bound lam j) _
+@@ -2288,5 +2295,5 @@
+                   calc ∏ j : Fin d, _
+                       ≤ ∏ j : Fin d, (4 * (B : ℝ) * P.L₀ + 2) ^ (m j) := by
+-                        refine Finset.prod_le_prod₀ (fun _ _ => abs_nonneg _) fun j _ => ?_
++                        refine Finset.prod_le_prod (fun _ _ => abs_nonneg _) fun j _ => ?_
+                         rw [abs_pow]
+                         exact pow_le_pow_left₀ (abs_nonneg _) (hlin_bound lam j) _
+@@ -2505,5 +2512,5 @@
+         have he1 : Real.exp (1 : ℝ) ≤ 3 := by linarith only [Real.exp_one_lt_d9]
+         calc Real.exp (3 : ℝ) = Real.exp ((3 : ℕ) * (1 : ℝ)) := by norm_num
+-          _ = (Real.exp 1) ^ (3 : ℕ) := Real.exp_nat_mul 3 1
++          _ = (Real.exp 1) ^ (3 : ℕ) := Real.exp_nat_mul 1 3
+           _ ≤ (3 : ℝ) ^ (3 : ℕ) := pow_le_pow_left₀ (Real.exp_pos 1).le he1 3
+           _ ≤ 32 := by norm_num
+@@ -2750,5 +2757,5 @@
+     calc ((1 / 2 : ℝ) ^ n) = ∏ _i : Fin (d + 1), (1 / 2 : ℝ) := by simp [n]
+       _ ≤ ∏ i : Fin (d + 1), Real.log (Q i : ℝ) :=
+-          Finset.prod_le_prod₀ (fun _ _ => by norm_num) fun i _ => (hlogQ_gt i).le
++          Finset.prod_le_prod (fun _ _ => by norm_num) fun i _ => (hlogQ_gt i).le
+   set W : ℝ := Real.log ((B : ℝ) + 2) + Real.log (Ω_Q + 2) + 4
+   have hlogB_nn : 0 ≤ Real.log ((B : ℝ) + 2) := Real.log_nonneg (by
+@@ -2884,5 +2891,5 @@
+     calc ∏ i : Fin (d + 1), ((L_vec i : ℝ) + 1)
+         ≤ ∏ _i : Fin (d + 1), (2 * L₀ + 1) :=
+-          Finset.prod_le_prod₀ (fun _ _ => by positivity) fun i _ => by linarith only [hL_le_2L₀ i]
++          Finset.prod_le_prod (fun _ _ => by positivity) fun i _ => by linarith only [hL_le_2L₀ i]
+       _ = (2 * L₀ + 1) ^ n := by simp [n]
+   have hlogN_le : Real.log N_r ≤ (n : ℝ) * Real.log (2 * L₀ + 2) := by
+@@ -2920,5 +2927,5 @@
+       calc L₀ ^ n = ∏ _i : Fin (d + 1), L₀ := by simp [n]
+         _ ≤ ∏ i : Fin (d + 1), ((L_vec i : ℝ) + 1) * Real.log (Q i : ℝ) := by
+-            refine Finset.prod_le_prod₀ (fun _ _ => hL₀_pos.le) fun i _ => ?_
++            refine Finset.prod_le_prod (fun _ _ => hL₀_pos.le) fun i _ => ?_
+             exact ((div_lt_iff₀ (hlogQ_pos i)).mp (Nat.lt_floor_add_one (L₀ / Real.log (Q i : ℝ)))).le
+     -- M₀ + 1 ≤ 2^11 * n^4 * W * L₀, 2 * h₀ ≤ 2^16 * n^5 * W^2!
+@@ -3117,8 +3124,8 @@
+           have hpos : 0 < A + B_n := by omega
+           have hnot4 : ¬ (2 ^ 2 ∣ (A + B_n)) := by omega
+-          have hlt : multiplicity 2 (A + B_n) < 2 := by
++          have hlt : padicValNat 2 (A + B_n) < 2 := by
+             by_contra hge
+-            have h2 : 2 ≤ multiplicity 2 (A + B_n) := by omega
+-            exact hnot4 (dvd_trans (pow_dvd_pow 2 h2) (pow_multiplicity_dvd 2 (A + B_n)))
++            have h2 : 2 ≤ padicValNat 2 (A + B_n) := by omega
++            exact hnot4 (dvd_trans (pow_dvd_pow 2 h2) (sun_pow_padicValNat_dvd 2 (A + B_n)))
+           have hcast : ((A : ℤ) + (B_n : ℤ)).natAbs = A + B_n := by exact_mod_cast Int.natAbs_natCast (A + B_n)
+           rw [hcast]; omega
+@@ -3249,6 +3256,6 @@
+           rw [padicValInt]
+           by_contra hge
+-          have h2 : 2 ≤ multiplicity p S_sum.natAbs := by omega
+-          have hdvd_nat : p ^ 2 ∣ S_sum.natAbs := dvd_trans (pow_dvd_pow p h2) (pow_multiplicity_dvd p S_sum.natAbs)
++          have h2 : 2 ≤ padicValNat p S_sum.natAbs := by omega
++          have hdvd_nat : p ^ 2 ∣ S_sum.natAbs := dvd_trans (pow_dvd_pow p h2) (sun_pow_padicValNat_dvd p S_sum.natAbs)
+           have hdvd_int : ((p : ℤ) ^ 2) ∣ S_sum := Int.dvd_natAbs.mp (by exact_mod_cast hdvd_nat)
+           exact hS_not_p2 hdvd_int
+@@ -3344,6 +3351,6 @@
+       rcases hex_ne with ⟨i₀, hi₀⟩
+       exact ⟨i₀, Finset.mem_filter.mpr ⟨Finset.mem_univ _, by omega⟩⟩
+-    obtain ⟨i₀, hi₀_mem, hi₀_min⟩ := nzSet.exists_min_image (fun i => multiplicity p (u' i + v' i)) hnz_ne
+-    set r : ℕ := multiplicity p (u' i₀ + v' i₀)
++    obtain ⟨i₀, hi₀_mem, hi₀_min⟩ := nzSet.exists_min_image (fun i => padicValNat p (u' i + v' i)) hnz_ne
++    set r : ℕ := padicValNat p (u' i₀ + v' i₀)
+     have hr_dvd_u : ∀ i, p ^ r ∣ u' i := fun i => by
+       by_cases h0 : u' i = 0
+@@ -3351,7 +3358,7 @@
+       · have hv0 : v' i = 0 := by dsimp only [u', v'] at h0 ⊢; omega
+         have hmem : i ∈ nzSet := Finset.mem_filter.mpr ⟨Finset.mem_univ _, by omega⟩
+-        have hle : r ≤ multiplicity p (u' i + v' i) := hi₀_min i hmem
++        have hle : r ≤ padicValNat p (u' i + v' i) := hi₀_min i hmem
+         rw [hv0, add_zero] at hle
+-        exact dvd_trans (pow_dvd_pow p hle) (pow_multiplicity_dvd p _)
++        exact dvd_trans (pow_dvd_pow p hle) (sun_pow_padicValNat_dvd p _)
+     have hr_dvd_v : ∀ i, p ^ r ∣ v' i := fun i => by
+       by_cases h0 : v' i = 0
+@@ -3359,7 +3366,7 @@
+       · have hu0 : u' i = 0 := by dsimp only [u', v'] at h0 ⊢; omega
+         have hmem : i ∈ nzSet := Finset.mem_filter.mpr ⟨Finset.mem_univ _, by omega⟩
+-        have hle : r ≤ multiplicity p (u' i + v' i) := hi₀_min i hmem
++        have hle : r ≤ padicValNat p (u' i + v' i) := hi₀_min i hmem
+         rw [hu0, zero_add] at hle
+-        exact dvd_trans (pow_dvd_pow p hle) (pow_multiplicity_dvd p _)
++        exact dvd_trans (pow_dvd_pow p hle) (sun_pow_padicValNat_dvd p _)
+     let u'' : Fin (d + 1) → ℕ := fun i => u' i / p ^ r
+     let v'' : Fin (d + 1) → ℕ := fun i => v' i / p ^ r
+@@ -3376,5 +3383,5 @@
+           rw [← pow_succ, Nat.mul_div_cancel' (dvd_add (hr_dvd_u i₀) (hr_dvd_v i₀))] at hmul
+           exact hmul
+-        have hle := (multiplicity_dvd_iff_le hnz0).mp hdvd1
++        have hle := (padicValNat_dvd_iff_le hnz0).mp hdvd1
+         omega
+       rcases hmin0 with hu0 | hv0
+@@ -3393,5 +3400,5 @@
+         have huB := hu i₀; have hvB := hv i₀
+         dsimp only [u', v']; omega
+-      have hpow_le : p ^ r ≤ B := le_trans (Nat.le_of_dvd (Nat.pos_of_ne_zero hnz0) (pow_multiplicity_dvd p (u' i₀ + v' i₀))) hsum_le
++      have hpow_le : p ^ r ≤ B := le_trans (Nat.le_of_dvd (Nat.pos_of_ne_zero hnz0) (sun_pow_padicValNat_dvd p (u' i₀ + v' i₀))) hsum_le
+       have h2pow : (2 : ℝ) ^ r ≤ (B : ℝ) + 2 := by
+         have h1 : 2 ^ r ≤ p ^ r := Nat.pow_le_pow_left hp.two_le r
+@@ -3412,5 +3419,5 @@
+       rcases h with ⟨i, _, hi⟩; exact hndvd i (hp.dvd_of_dvd_pow hi)
+     have hX_pow : (∏ i : Fin (d + 1), (q i : ℤ) ^ (u' i)) = (X : ℤ) ^ (p ^ r) := by
+-      dsimp only [X]; rw [Nat.cast_prod, ← Finset.prod_pow]
++      unfold X; rw [Nat.cast_prod, ← Finset.prod_pow]
+       refine Finset.prod_congr rfl fun i _ => ?_
+       push_cast; rw [← pow_mul, Nat.div_mul_cancel (hr_dvd_u i)]
+@@ -3451,5 +3458,5 @@
+       rw [padicValInt] at hV_le_val
+       have hdvd_nat : p ^ P.V ∣ ((X : ℤ) ^ (padicExp p) - (Y : ℤ) ^ (padicExp p)).natAbs :=
+-        dvd_trans (pow_dvd_pow p hV_le_val) (pow_multiplicity_dvd p _)
++        dvd_trans (pow_dvd_pow p hV_le_val) (sun_pow_padicValNat_dvd p _)
+       exact hnot_dvd (Int.dvd_natAbs.mp (by exact_mod_cast hdvd_nat))
+     -- padicBakerNLogExpr p q' B = padicBakerNLogExpr p q B (순열 불변!)
+@@ -3475,5 +3482,5 @@
+     (hu : ∀ i, u i ≤ B) (hv : ∀ i, v i ≤ B)
+     (hne : (∏ i : Fin n, q i ^ (u i)) ≠ ∏ i : Fin n, q i ^ (v i)) :
+-    (multiplicity p ((∏ i : Fin n, q i ^ (u i)) + ∏ i : Fin n, q i ^ (v i)) : ℝ) ≤
++    (padicValNat p ((∏ i : Fin n, q i ^ (u i)) + ∏ i : Fin n, q i ^ (v i)) : ℝ) ≤
+       padicBakerNLogExpr p q (2 * B) + 2 * Real.log ((2 * B : ℕ) + 2 : ℝ) + 2 := by
+   haveI : Fact p.Prime := ⟨hp⟩
+@@ -3481,5 +3488,5 @@
+   set Y : ℕ := ∏ i : Fin n, q i ^ (v i)
+   have hX2 : (X : ℤ) ^ 2 = ∏ i : Fin n, (q i : ℤ) ^ (2 * u i) := by
+-    dsimp only [X]; rw [Nat.cast_prod, ← Finset.prod_pow]
++    unfold X; rw [Nat.cast_prod, ← Finset.prod_pow]
+     refine Finset.prod_congr rfl fun i _ => by push_cast; rw [← pow_mul, mul_comm]
+   have hY2 : (Y : ℤ) ^ 2 = ∏ i : Fin n, (q i : ℤ) ^ (2 * v i) := by
+@@ -3506,9 +3513,9 @@
+     have := Int.natAbs_dvd_natAbs.mpr hdvd
+     rwa [Int.natAbs_natCast] at this
+-  have hle : multiplicity p (X + Y) ≤
++  have hle : padicValNat p (X + Y) ≤
+       padicValInt p ((∏ i : Fin n, (q i : ℤ) ^ (2 * u i)) - ∏ i : Fin n, (q i : ℤ) ^ (2 * v i)) := by
+     rw [padicValInt]
+     exact mult_le_of_dvd (Int.natAbs_ne_zero.mpr hdiff_ne) hnat_dvd
+-  have hle_r : (multiplicity p (X + Y) : ℝ) ≤
++  have hle_r : (padicValNat p (X + Y) : ℝ) ≤
+       (padicValInt p ((∏ i : Fin n, (q i : ℤ) ^ (2 * u i)) - ∏ i : Fin n, (q i : ℤ) ^ (2 * v i)) : ℝ) := by
+     exact_mod_cast hle
+--- a/AbcResearch/Baker/SingleExpPadicBaker.lean
++++ b/AbcResearch/Baker/SingleExpPadicBaker.lean
+@@ -1,3 +1,3 @@
+-import Mathlib
++/- Adapted from Miyamoto-Renya/ABC-RESEARCH for Lean 4.33.1. Apache-2.0. -/
+ import AbcResearch.Core.BesicovitchAndHermite
+ import AbcResearch.Baker.PadicNLogBaker
+@@ -69,5 +69,5 @@
+   have hk1 : ((k - 1 : ℕ) : ℤ) = (k : ℤ) - 1 := by omega
+   rw [hk1]
+-  have hfac_z : (multiplicity p k.factorial : ℤ) ≤ (k : ℤ) := by exact_mod_cast hfac
++  have hfac_z : (padicValNat p k.factorial : ℤ) ≤ (k : ℤ) := by exact_mod_cast hfac
+   omega
+ 
+@@ -137,7 +137,7 @@
+       exact hval
+ 
+-/-- 보조: 모든 소수 `p`에 대해 `multiplicity p (padicExp p) = 2`! -/
++/-- 보조: 모든 소수 `p`에 대해 `padicValNat p (padicExp p) = 2`! -/
+ lemma multiplicity_padicExp {p : ℕ} [Fact p.Prime] :
+-    multiplicity p (padicExp p) = 2 := by
++    padicValNat p (padicExp p) = 2 := by
+   have hp : p.Prime := Fact.out
+   rw [← Nat.factorization_def (padicExp p) hp]
+@@ -172,5 +172,5 @@
+   have hm0 : m ≠ 0 := fun h => hm (h ▸ dvd_zero p)
+   have h := valGe_div_nat (p := p) hm0 hx
+-  have hmult0 : multiplicity p m = 0 := multiplicity_eq_zero_of_not_dvd hm
++  have hmult0 : padicValNat p m = 0 := padicValNat.eq_zero_of_not_dvd hm
+   rw [hmult0] at h
+   simpa using h
+@@ -3668,5 +3668,5 @@
+                     2 * (P_par.T0 : ℝ) * Real.log (2 * (B : ℝ) * (P_par.L0 : ℝ)) +
+                     ((P_par.h0 : ℝ) + ((m : ℝ) + 1 / (ℓ : ℝ))) * ((d + 1 : ℕ) : ℝ) * (P_par.L0 : ℝ))) := by
+-                rw [← Real.exp_natCast_mul]
++                rw [← Real.exp_nat_mul]
+             _ < Real.exp (((((2 ^ P_par.R * P_par.h0) * P_par.δ / 2 : ℕ) : ℝ)) * Real.log (p : ℝ)) :=
+                 Real.exp_lt_exp.mpr hlt_exp
+@@ -3785,5 +3785,5 @@
+ /-- **정리 28B.14 (`single_exp_padic_n_log_baker_sum`, 합 형태 단일-지수 $p$-진 $n$-로그 Baker 정리)**:
+ `u = v` 여부와 무관하게 모든 $u_i, v_i \le B$ ($B \ge 2$)에 대해:
+-$$\operatorname{multiplicity}\ p\!\left(\prod_{i=0}^{n-1} q_i^{u_i} + \prod_{i=0}^{n-1} q_i^{v_i}\right)
++$$\operatorname{padicValNat}\ p\!\left(\prod_{i=0}^{n-1} q_i^{u_i} + \prod_{i=0}^{n-1} q_i^{v_i}\right)
+   \le \mathrm{singleExpPadicBakerExpr}\ p\ q\ (2 B)!$$ -/
+ theorem single_exp_padic_n_log_baker_sum {n : ℕ} (hn : 2 ≤ n) {p : ℕ} (hp : p.Prime)
+@@ -3792,5 +3792,5 @@
+     {u v : Fin n → ℕ} {B : ℕ} (hB : 2 ≤ B)
+     (hu : ∀ i, u i ≤ B) (hv : ∀ i, v i ≤ B) :
+-    (multiplicity p ((∏ i : Fin n, q i ^ (u i)) + ∏ i : Fin n, q i ^ (v i)) : ℝ) ≤
++    (padicValNat p ((∏ i : Fin n, q i ^ (u i)) + ∏ i : Fin n, q i ^ (v i)) : ℝ) ≤
+       singleExpPadicBakerExpr p q (2 * B) := by
+   haveI : Fact p.Prime := ⟨hp⟩
+@@ -3804,5 +3804,5 @@
+         Nat.Coprime.prod_right fun i _ => (hp.coprime_iff_not_dvd.mpr (hndvd i)).pow_right _
+       exact hp.coprime_iff_not_dvd.mp hcop
+-    have hmult_le1 : multiplicity p (A_n + B_n) ≤ 1 := by
++    have hmult_le1 : padicValNat p (A_n + B_n) ≤ 1 := by
+       rw [← heq, show A_n + A_n = 2 * A_n by ring, ← Nat.factorization_def _ hp,
+           Nat.factorization_mul (by norm_num) hA_pos.ne', Finsupp.add_apply,
+@@ -3884,8 +3884,8 @@
+       rw [hAu, hBv]
+       exact ⟨(A_n : ℤ) - (B_n : ℤ), by push_cast; ring⟩
+-    have hmult_le : multiplicity p (A_n + B_n) ≤
++    have hmult_le : padicValNat p (A_n + B_n) ≤
+         padicValInt p ((∏ i : Fin n, (q i : ℤ) ^ (2 * u i)) - ∏ i : Fin n, (q i : ℤ) ^ (2 * v i)) := by
+-      have hp_dvd_sum : (p : ℤ) ^ multiplicity p (A_n + B_n) ∣ ((A_n + B_n : ℕ) : ℤ) := by
+-        have h1 : p ^ multiplicity p (A_n + B_n) ∣ (A_n + B_n) := by
++      have hp_dvd_sum : (p : ℤ) ^ padicValNat p (A_n + B_n) ∣ ((A_n + B_n : ℕ) : ℤ) := by
++        have h1 : p ^ padicValNat p (A_n + B_n) ∣ (A_n + B_n) := by
+           rw [← Nat.factorization_def _ hp]; exact Nat.ordProj_dvd _ _
+         exact_mod_cast h1
+--- a/AbcResearch/Core/BesicovitchAndHermite.lean
++++ b/AbcResearch/Core/BesicovitchAndHermite.lean
+@@ -1,3 +1,18 @@
+-import Mathlib
++import Mathlib.Algebra.Order.Ring.Star
++import Mathlib.Algebra.Order.Star.Real
++import Mathlib.Algebra.Ring.IsFormallyReal
++import Mathlib.Analysis.CStarAlgebra.Classes
++import Mathlib.Analysis.Calculus.ContDiff.Polynomial
++import Mathlib.Analysis.Complex.ExponentialBounds
++import Mathlib.Analysis.Complex.Polynomial.Basic
++import Mathlib.Combinatorics.Pigeonhole
++import Mathlib.Data.Finsupp.Pointwise
++import Mathlib.Data.Int.Star
++import Mathlib.Data.Nat.Prime.Factorial
++import Mathlib.Data.Rat.Star
++import Mathlib.NumberTheory.Zsqrtd.Basic
++import Mathlib.RingTheory.SimpleRing.Principal
++import Mathlib.Tactic
++/- Adapted from Miyamoto-Renya/ABC-RESEARCH for Lean 4.33.1. Apache-2.0. -/
+ 
+ /-!
+@@ -85,5 +100,5 @@
+   refine ⟨fun j => ((x j).val : ℤ) - ((y j).val : ℤ), ?_, ?_, ?_⟩
+   · by_contra hall
+-    push_neg at hall
++    push Not at hall
+     apply hxy_ne
+     funext j
+@@ -377,4 +392,5 @@
+       rw [add_comm] at h0
+       rw [Finset.mul_sum]
++      simp only [Pi.zero_apply] at h0
+       convert h0 using 2
+       · refine Finset.sum_congr rfl fun ε _ => ?_
+@@ -595,9 +611,9 @@
+         intro S
+         induction S using Nat.strong_induction_on with
+-        | ind S ihS =>
++        | h S ihS =>
+           intro c hsum hc
+           by_cases hall0 : ∀ ε, c ε = 0
+           · exact hall0
+-          · push_neg at hall0
++          · push Not at hall0
+             rcases hall0 with ⟨ε₀, hε₀_ne⟩
+             let c₀ : (Fin (m + 1) → Bool) → ℤ := fun ε => c (Fin.snoc ε false)
+@@ -815,5 +831,5 @@
+     rw [Finset.mem_range]
+     by_contra hge
+-    push_neg at hge
++    push Not at hge
+     exact (Polynomial.mem_support_iff.mp hk) (hdeg k hge)
+   · intro k _ hk_ns
+@@ -911,5 +927,5 @@
+         rw [abs_mul, abs_pow]
+         have hk_lt : k < D := by
+-          by_contra hge; push_neg at hge
++          by_contra hge; push Not at hge
+           exact (Polynomial.mem_support_iff.mp hk) (hdeg k hge)
+         have h1 : |u| ^ k ≤ R ^ k := pow_le_pow_left₀ (abs_nonneg u) hu k
+@@ -1455,5 +1471,5 @@
+             |(Polynomial.C ((node i - node j)⁻¹) * (Polynomial.X - Polynomial.C (node j))).eval x|
+           ≤ ∏ _j ∈ Finset.univ.erase i, (h : ℝ) := by
+-            refine Finset.prod_le_prod₀ (fun _ _ => abs_nonneg _) fun j hj => ?_
++            refine Finset.prod_le_prod (fun _ _ => abs_nonneg _) fun j hj => ?_
+             simp only [Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_sub, Polynomial.eval_X,
+               abs_mul, abs_inv]
+@@ -1503,5 +1519,5 @@
+         _ ≤ (∏ _j ∈ Finset.univ.erase i, (2 : ℝ)) ^ Δ := by
+             refine pow_le_pow_left₀ (Finset.prod_nonneg fun _ _ => polyL1Norm_nonneg _) ?_ Δ
+-            refine Finset.prod_le_prod₀ (fun _ _ => polyL1Norm_nonneg _) fun j hj => ?_
++            refine Finset.prod_le_prod (fun _ _ => polyL1Norm_nonneg _) fun j hj => ?_
+             refine hgeom_l1 _ ?_
+             rw [abs_inv]
+@@ -1631,5 +1647,5 @@
+       rw [h0, sub_self, abs_zero]
+       positivity
+-    · push_neg at hx_node
++    · push Not at hx_node
+       let ω : Polynomial ℝ := ∏ i : Fin h, (Polynomial.X - Polynomial.C (node i)) ^ Δ
+       have hω_eval : ∀ t, ω.eval t = ∏ i : Fin h, (t - node i) ^ Δ := fun t => by
+@@ -1645,5 +1661,5 @@
+         calc ∏ i : Fin h, |(x - node i) ^ Δ|
+             ≤ ∏ _i : Fin h, (2 * (h : ℝ)) ^ Δ := by
+-              refine Finset.prod_le_prod₀ (fun _ _ => abs_nonneg _) fun i _ => ?_
++              refine Finset.prod_le_prod (fun _ _ => abs_nonneg _) fun i _ => ?_
+               rw [abs_pow]
+               have hni := hnode_in i
+--- a/AbcResearch/Core/CoprimeRootBesicovitch.lean
++++ b/AbcResearch/Core/CoprimeRootBesicovitch.lean
+@@ -1,3 +1,3 @@
+-import Mathlib
++/- Adapted from Miyamoto-Renya/ABC-RESEARCH for Lean 4.33.1. Apache-2.0. -/
+ import AbcResearch.Baker.PadicNLogBaker
+ 
+@@ -12,5 +12,5 @@
+    임의의 소수 $p \ge 2$에 대해 $\ell \nmid p(p - 1)$인 소수 $\ell$이 존재하며,
+    $(\ell : \mathbb{R}) \le 24 \log(p + 2) (\log(\log(p + 4) + 2) + 5) + 44$.
+-   (`Nat.centralBinom` + `multiplicity_choose`만의 순수 초등 30줄 증명, PNT 불필요!)
++   (`Nat.centralBinom` + `padicValNat_choose`만의 순수 초등 30줄 증명, PNT 불필요!)
+ 2. **`exists_coprime_pow_root_mod` & `valGe_sub_of_pow_coprime_valGe`**:
+    $\gcd(\ell, p(p-1)) = 1$이므로 $(\mathbb{Z}/p^M\mathbb{Z})^\times$에서 $x \mapsto x^\ell$은 **전단사**!
+@@ -112,11 +112,11 @@
+           haveI : Fact r.Prime := ⟨hr_prime⟩
+           rw [Nat.factorization_def _ hr_prime]
+-          have hmult : multiplicity r ((2 * m).choose m) ≤ Nat.log r (2 * m) := by
+-            rw [multiplicity_choose (show m ≤ 2 * m by omega) (Nat.lt_succ_self (Nat.log r (2 * m)))]
++          have hmult : padicValNat r ((2 * m).choose m) ≤ Nat.log r (2 * m) := by
++            rw [padicValNat_choose (show m ≤ 2 * m by omega) (Nat.lt_succ_self (Nat.log r (2 * m)))]
+             calc ({i ∈ Finset.Ico 1 (Nat.log r (2 * m) + 1) |
+                     r ^ i ≤ m % r ^ i + (2 * m - m) % r ^ i}).card
+                 ≤ (Finset.Ico 1 (Nat.log r (2 * m) + 1)).card := Finset.card_filter_le _ _
+               _ = Nat.log r (2 * m) := by simp
+-          calc r ^ multiplicity r m.centralBinom
++          calc r ^ padicValNat r m.centralBinom
+               ≤ r ^ Nat.log r (2 * m) := Nat.pow_le_pow_right hr_prime.pos hmult
+             _ ≤ 2 * m := Nat.pow_log_le_self r (by omega)
+@@ -125,5 +125,11 @@
+           Nat.pow_le_pow_right (by omega) (Finset.card_le_card hcb_sub)
+   have h4m_bound : 4 ^ m ≤ (4 * m) ^ (P_set.card + 1) := by
+-    have h1 := Nat.four_pow_le_two_mul_add_one_mul_centralBinom m
++    have h1 : 4 ^ m ≤ (2*m+1) * m.centralBinom := by
++      calc
++        _ = 2 ^ (2*m) := by rw [pow_mul]; norm_num
++        _ = ∑ j ∈ Finset.range (2*m+1), (2*m).choose j := (Nat.sum_range_choose _).symm
++        _ ≤ ∑ _j ∈ Finset.range (2*m+1), m.centralBinom :=
++          Finset.sum_le_sum fun j _ => Nat.choose_le_centralBinom j m
++        _ = _ := by simp
+     have h2 : 2 * m + 1 ≤ 4 * m := by omega
+     have h3 : (2 * m) ^ P_set.card ≤ (4 * m) ^ P_set.card :=
+@@ -325,30 +331,30 @@
+   have hp : p.Prime := Fact.out
+   have hval_rat_split : ∀ z : ℚ, z ≠ 0 →
+-      padicValRat p z = (padicValInt p z.num : ℤ) - (multiplicity p z.den : ℤ) := fun z hz => by
++      padicValRat p z = (padicValInt p z.num : ℤ) - (padicValNat p z.den : ℤ) := fun z hz => by
+     have hnum_ne : (z.num : ℚ) ≠ 0 := Int.cast_ne_zero.mpr (Rat.num_ne_zero.mpr hz)
+     have hden_ne : (z.den : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr z.den_nz
+     conv_lhs => rw [← Rat.num_div_den z]
+     rw [padicValRat.div hnum_ne hden_ne, padicValRat.of_int, padicValRat.of_nat]
+-  have h1_le_mult : ∀ m : ℕ, m ≠ 0 → p ∣ m → 1 ≤ multiplicity p m := fun m hm0 hdvd => by
++  have h1_le_mult : ∀ m : ℕ, m ≠ 0 → p ∣ m → 1 ≤ padicValNat p m := fun m hm0 hdvd => by
+     rw [← Nat.factorization_def m hp]
+     exact (hp.dvd_iff_one_le_factorization hm0).mp hdvd
+   have hxd_ndvd : ¬ p ∣ x.den := by
+     intro h
+-    have hle : 1 ≤ multiplicity p x.den := h1_le_mult x.den x.den_nz h
++    have hle : 1 ≤ padicValNat p x.den := h1_le_mult x.den x.den_nz h
+     rcases hx0 with h0 | hval
+     · exact hx_ne h0
+     · have hnum_cop : ¬ p ∣ x.num.natAbs := fun hn =>
+         hp.not_dvd_one (x.reduced ▸ Nat.dvd_gcd hn h)
+-      have hnum0 : multiplicity p x.num.natAbs = 0 := multiplicity_eq_zero_of_not_dvd hnum_cop
++      have hnum0 : padicValNat p x.num.natAbs = 0 := padicValNat.eq_zero_of_not_dvd hnum_cop
+       rw [hval_rat_split x hx_ne, padicValInt, hnum0] at hval
+       omega
+   have hyd_ndvd : ¬ p ∣ y.den := by
+     intro h
+-    have hle : 1 ≤ multiplicity p y.den := h1_le_mult y.den y.den_nz h
++    have hle : 1 ≤ padicValNat p y.den := h1_le_mult y.den y.den_nz h
+     rcases hy0 with h0 | hval
+     · exact hy_ne h0
+     · have hnum_cop : ¬ p ∣ y.num.natAbs := fun hn =>
+         hp.not_dvd_one (y.reduced ▸ Nat.dvd_gcd hn h)
+-      have hnum0 : multiplicity p y.num.natAbs = 0 := multiplicity_eq_zero_of_not_dvd hnum_cop
++      have hnum0 : padicValNat p y.num.natAbs = 0 := padicValNat.eq_zero_of_not_dvd hnum_cop
+       rw [hval_rat_split y hy_ne, padicValInt, hnum0] at hval
+       omega
+@@ -362,5 +368,5 @@
+     · exact inv_ne_zero hx_ne h0
+     · rw [padicValRat.inv, hval_rat_split x hx_ne] at hval
+-      have hd0 : multiplicity p x.den = 0 := multiplicity_eq_zero_of_not_dvd hxd_ndvd
++      have hd0 : padicValNat p x.den = 0 := padicValNat.eq_zero_of_not_dvd hxd_ndvd
+       rw [hd0] at hval; omega
+   have hyn_ndvd : ¬ (p : ℤ) ∣ y.num := by
+@@ -373,5 +379,5 @@
+     · exact inv_ne_zero hy_ne h0
+     · rw [padicValRat.inv, hval_rat_split y hy_ne] at hval
+-      have hd0 : multiplicity p y.den = 0 := multiplicity_eq_zero_of_not_dvd hyd_ndvd
++      have hd0 : padicValNat p y.den = 0 := padicValNat.eq_zero_of_not_dvd hyd_ndvd
+       rw [hd0] at hval; omega
+   set X : ℤ := x.num * (y.den : ℤ)
+@@ -418,5 +424,5 @@
+     · exact hyd_ndvd h2
+   have hdiv := valGe_div_nat (p := p) (Nat.mul_ne_zero x.den_nz y.den_nz) hnum_val
+-  have hmult0 : multiplicity p (x.den * y.den) = 0 := multiplicity_eq_zero_of_not_dvd hden_ndvd
++  have hmult0 : padicValNat p (x.den * y.den) = 0 := padicValNat.eq_zero_of_not_dvd hden_ndvd
+   rw [hmult0] at hdiv
+   simpa using hdiv
+@@ -1646,5 +1652,5 @@
+       have hex_nz : ∃ ε0, C ε0 ≠ 0 := by
+         by_contra hall
+-        push_neg at hall
++        push Not at hall
+         have h0 : evalK C = 0 := by
+           dsimp only [evalK]; refine Finset.sum_eq_zero fun ε _ => by rw [hall ε]; dsimp [evalZeta]; simp
+@@ -1710,7 +1716,7 @@
+         rw [padicValRat.div (Nat.cast_ne_zero.mpr hqn_prime.ne_zero) (Nat.cast_ne_zero.mpr hQprod_pos.ne'),
+             padicValRat.of_nat, padicValRat.of_nat]
+-        have h1 : multiplicity (q (Fin.last n)) (q (Fin.last n)) = 1 := by
++        have h1 : padicValNat (q (Fin.last n)) (q (Fin.last n)) = 1 := by
+           rw [← Nat.factorization_def _ hqn_prime, Nat.Prime.factorization_self hqn_prime]
+-        have h2 : multiplicity (q (Fin.last n)) Qprod = 0 := multiplicity_eq_zero_of_not_dvd hqn_ndvd_Q
++        have h2 : padicValNat (q (Fin.last n)) Qprod = 0 := padicValNat.eq_zero_of_not_dvd hqn_ndvd_Q
+         rw [h1, h2]; norm_num
+       have hv_rhs : padicValRat (q (Fin.last n)) (r_rat ^ (ℓ - 1)) = ((ℓ - 1 : ℕ) : ℤ) := by
+@@ -1823,5 +1829,5 @@
+                   Finset.card_univ, Fintype.card_fin]
+             by_contra hnot
+-            push_neg at hnot
++            push Not at hnot
+             have hnot_mem : r / w_n ∉ Finset.univ.image (fun t : Fin ℓ => radZeta ℓ ^ t.val) := by
+               intro hm; rcases Finset.mem_image.mp hm with ⟨t, _, ht⟩; exact hnot t ht.symm
+--- a/AbcResearch/Core/SignedPadicPhases.lean
++++ b/AbcResearch/Core/SignedPadicPhases.lean
+@@ -1,3 +1,3 @@
+-import Mathlib
++/- Adapted from Miyamoto-Renya/ABC-RESEARCH for Lean 4.33.1. Apache-2.0. -/
+ import AbcResearch.Baker.SingleExpPadicBaker
+ import AbcResearch.Core.SignedQuadraticBesicovitch
+@@ -51,5 +51,5 @@
+         intro h0; exact hx0 (by rw [← Rat.num_div_den x, h0, zero_div])
+       have hden_ne : (x.den : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr x.den_nz
+-      have hvr : padicValRat p x = (padicValInt p x.num : ℤ) - (multiplicity p x.den : ℤ) := by
++      have hvr : padicValRat p x = (padicValInt p x.num : ℤ) - (padicValNat p x.den : ℤ) := by
+         conv_lhs => rw [← Rat.num_div_den x]
+         rw [padicValRat.div hnum_ne hden_ne, padicValRat.of_int, padicValRat.of_nat]
+@@ -57,7 +57,7 @@
+         rw [padicValInt]
+         by_contra hne
+-        exact hnum_ndvd (dvd_of_one_le_multiplicity (Nat.pos_of_ne_zero hne))
+-      have hvden : 1 ≤ multiplicity p x.den :=
+-        one_le_multiplicity_of_dvd x.den_nz hd
++        exact hnum_ndvd (dvd_of_one_le_padicValNat (Nat.pos_of_ne_zero hne))
++      have hvden : 1 ≤ padicValNat p x.den :=
++        one_le_padicValNat_of_dvd x.den_nz hd
+       omega
+     have hcop : Nat.Coprime x.den (p ^ M) :=
+@@ -2076,5 +2076,5 @@
+         calc ∏ s : SignedIdx (d + 1), ‖signedRadEigenval q c s‖
+             ≤ ∏ _s : SignedIdx (d + 1), U_arch :=
+-              Finset.prod_le_prod₀ (fun s _ => norm_nonneg (signedRadEigenval q c s))
++              Finset.prod_le_prod (fun s _ => norm_nonneg (signedRadEigenval q c s))
+                 (fun s _ => signedRadEigenval_le_sum_box (fun i => (hq_prime i).pos) b S_box P sgn
+                   sgn_slice hsgn_slice_valid m τ s)
+--- a/AbcResearch/Core/SignedQuadraticBesicovitch.lean
++++ b/AbcResearch/Core/SignedQuadraticBesicovitch.lean
+@@ -1,3 +1,3 @@
+-import Mathlib
++/- Adapted from Miyamoto-Renya/ABC-RESEARCH for Lean 4.33.1. Apache-2.0. -/
+ import AbcResearch.Baker.PadicNLogBaker
+ import AbcResearch.Core.CoprimeRootBesicovitch
+@@ -44,6 +44,6 @@
+ 
+ private lemma sqb_mult_le_of_dvd {p a b : ℕ} [Fact p.Prime] (hb : b ≠ 0) (hab : a ∣ b) :
+-    multiplicity p a ≤ multiplicity p b :=
+-  (multiplicity_dvd_iff_le hb).mp (dvd_trans (pow_multiplicity_dvd p a) hab)
++    padicValNat p a ≤ padicValNat p b :=
++  (padicValNat_dvd_iff_le hb).mp (dvd_trans (sun_pow_padicValNat_dvd p a) hab)
+ 
+ /-! ## 1. 홀수 소수 $p \ge 3$에서의 이차 비잉여 $g$ 및 `Zsqrtd g` 위 Hensel 제곱근 리프팅 -/
+@@ -695,8 +695,8 @@
+ $p \ge 5$ 소수와 모든 $k \ge 1$에 대해 $4 \cdot v_p(k) + 1 \le k$! -/
+ lemma four_mul_padicValNat_le {p k : ℕ} [Fact p.Prime] (hp5 : 5 ≤ p) (hk : 1 ≤ k) :
+-    4 * multiplicity p k + 1 ≤ k := by
+-  have hdvd : p ^ multiplicity p k ∣ k := pow_multiplicity_dvd p k
+-  have hle : p ^ multiplicity p k ≤ k := Nat.le_of_dvd (by omega) hdvd
+-  have h5 : 5 ^ multiplicity p k ≤ p ^ multiplicity p k := Nat.pow_le_pow_left hp5 _
++    4 * padicValNat p k + 1 ≤ k := by
++  have hdvd : p ^ padicValNat p k ∣ k := sun_pow_padicValNat_dvd p k
++  have hle : p ^ padicValNat p k ≤ k := Nat.le_of_dvd (by omega) hdvd
++  have h5 : 5 ^ padicValNat p k ≤ p ^ padicValNat p k := Nat.pow_le_pow_left hp5 _
+   exact le_trans (four_mul_add_one_le_five_pow _) (le_trans h5 hle)
+ 
+@@ -704,5 +704,5 @@
+ $p \ge 5$ 소수와 모든 자연수 $n$에 대해 $4 \cdot v_p(n!) \le n$ (Legendre 공식)! -/
+ lemma four_mul_padicValNat_factorial_le {p n : ℕ} [Fact p.Prime] (hp5 : 5 ≤ p) :
+-    4 * multiplicity p n.factorial ≤ n := by
++    4 * padicValNat p n.factorial ≤ n := by
+   have hp : p.Prime := Fact.out
+   rw [padicValNat_factorial (Nat.lt_succ_self (Nat.log p n))]
+@@ -1140,5 +1140,5 @@
+                 have : ((-1 : ℚ) ^ (ij.2 - 1)) = (((-1 : ℤ) ^ (ij.2 - 1) : ℤ) : ℚ) := by push_cast; rfl
+                 rw [this]; exact valGe_int_zero _
+-              have hdiv : ValGe p (0 - (multiplicity p ij.2 : ℤ)) (((-1 : ℚ) ^ (ij.2 - 1)) / (ij.2 : ℚ)) :=
++              have hdiv : ValGe p (0 - (padicValNat p ij.2 : ℤ)) (((-1 : ℚ) ^ (ij.2 - 1)) / (ij.2 : ℚ)) :=
+                 valGe_div_nat (p := p) (by omega : ij.2 ≠ 0) hsign
+               have hvk := four_mul_padicValNat_le (p := p) hp5 hk1
+@@ -1161,5 +1161,5 @@
+   · rw [hL_pow_coeff m n hnm, mul_zero, zero_mul]; exact valGe_zero _ _
+   · have h1 := hL_pow_val m n
+-    have hdiv : ValGe p (-(((n - m) / 4 : ℕ) : ℤ) - (multiplicity p m.factorial : ℤ))
++    have hdiv : ValGe p (-(((n - m) / 4 : ℕ) : ℤ) - (padicValNat p m.factorial : ℤ))
+         ((m.factorial : ℚ)⁻¹ * (L_poly ^ m).coeff n) := by
+       rw [inv_mul_eq_div]
+@@ -1191,5 +1191,5 @@
+       have h1 : (denomInt i).natAbs = i.val.factorial * (h - 1 - i.val).factorial := by
+         dsimp only [denomInt]
+-        rw [Int.natAbs_prod]
++        rw [sun_natAbs_prod]
+         let lo : Finset (Fin h) := (Finset.univ.erase i).filter (fun j => j.val < i.val)
+         let hi : Finset (Fin h) := (Finset.univ.erase i).filter (fun j => ¬ j.val < i.val)
+@@ -1278,6 +1278,6 @@
+       rw [padicValInt]
+       have hpos : 0 < ((i.val : ℤ) - (j.val : ℤ)).natAbs := Int.natAbs_pos.mpr hd_ne
+-      have hpow_le : p ^ multiplicity p ((i.val : ℤ) - (j.val : ℤ)).natAbs ≤ h :=
+-        le_trans (Nat.le_of_dvd hpos (pow_multiplicity_dvd _ _)) hd_lt.le
++      have hpow_le : p ^ padicValNat p ((i.val : ℤ) - (j.val : ℤ)).natAbs ≤ h :=
++        le_trans (Nat.le_of_dvd hpos (sun_pow_padicValNat_dvd _ _)) hd_lt.le
+       exact Nat.le_log_of_pow_le (Fact.out : p.Prime).one_lt hpow_le
+     have hcoeff0 : ValGe p 0 (((p : ℚ) ^ e_h) / (((i.val : ℤ) - (j.val : ℤ) : ℤ) : ℚ)) := by
+@@ -1547,5 +1547,5 @@
+           have hdiv := valGe_div_nat (p := p) (pow_ne_zero (e_h * tu.2) (Fact.out : p.Prime).ne_zero)
+             (valGe_nat_zero (p := p) 1)
+-          have hmult : multiplicity p (p ^ (e_h * tu.2)) = e_h * tu.2 := by
++          have hmult : padicValNat p (p ^ (e_h * tu.2)) = e_h * tu.2 := by
+             have hp : p.Prime := Fact.out
+             rw [← Nat.factorization_def _ hp, hp.factorization_pow]; simp

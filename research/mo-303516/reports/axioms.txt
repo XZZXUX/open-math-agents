@@ -1,0 +1,24 @@
+$ lean -j 2 -s 65536 -T 3000000 -o BUILD/SunAudit.olean SunAudit.lean
+theorem OMA.solution : ∀ (m : ℕ), 6 < m → ∃ n, 0 < n ∧ m + n ∣ m.totient * n.totient :=
+Sun303516.main
+'AbcResearch.linear_padic_n_log_baker' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sun303516.Height.certified' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sun303516.Analytic.CyclicSet.product_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sun303516.Mask.finite_product' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sun303516.Checker.enforce' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sun303516.Middle.separation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sun303516.Wide.separation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sun303516.no_obstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sun303516.strong' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sun303516.main' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sun303516.classification' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OMA.solution' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit 0 in 14.61 s 2026-12-18T20:18:05Z
+PASS axiom audit 12 declarations
+PASS clean build of all 101 modules
+$ leanchecker -v --fresh SunAudit
+replaying SunAudit with --fresh
+exit 0 in 1092.54 s 2026-12-18T20:36:18Z
+PASS fresh kernel replay of SunAudit with imports
+PASS source hashes unchanged
+PASS OMA.solution and Sun303516.strong 2026-12-18T20:36:18Z 4386.92 s
